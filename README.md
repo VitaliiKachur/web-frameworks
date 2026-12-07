@@ -116,3 +116,48 @@ PATCH /api/insurance-cases/1  {"status": "paid", "payout_amount": "30000.00"}
 ```
 
 Для Symfony ті самі запити з полями `firstName`, `lastName`, `birthDate`, `basePrice`, `policyNumber`, `clientId`, `agentId`, `policyTypeId`, `startDate`, `endDate`, `coverageAmount`, `policyId`, `caseDate`, `claimAmount`, `payoutAmount`.
+
+## Лабораторна робота №4 — фільтрація та пагінація
+
+Фільтрація по кожному полю всіх 5 сутностей і пагінація в списках (`GET /api/<сутність>`).
+
+- Symfony: спільна логіка в `src/Repository/BaseRepository.php`, список полів — константа `FIELDS` у кожному репозиторії.
+- Laravel: спільна логіка в `app/Http/Controllers/Controller.php`, список полів — константа `FIELDS` у кожній моделі.
+
+### Типи фільтрів
+
+| Тип | Поля | Приклад |
+|---|---|---|
+| Точний збіг | `id`, зовнішні ключі, `status` | `?status=active`, `?clientId=4` |
+| Частковий збіг (LIKE, без урахування регістру) | текстові поля | `?firstName=iv`, `?email=client1` |
+| Діапазон (`gte` — від, `lte` — до) або точне значення | дати, суми | `?premium[gte]=1000&premium[lte]=2000`, `?birthDate[gte]=1990-01-01` |
+
+Фільтри можна комбінувати: `?status=active&agentId=2&premium[lte]=2000`.
+
+### Пагінація
+
+- `page` — номер сторінки (за замовчуванням 1)
+- `itemsPerPage` — кількість елементів на сторінці (за замовчуванням 10, максимум 100)
+
+```
+GET /api/clients?itemsPerPage=5&page=2
+```
+
+```json
+{
+  "data": [ ... ],
+  "pagination": {"page": 2, "itemsPerPage": 5, "totalItems": 15, "totalPages": 3}
+}
+```
+
+Некоректні `page` / `itemsPerPage` (0, текст) або значення фільтра — відповідь `400`.
+
+### Поля для фільтрації
+
+| Сутність | Symfony | Laravel |
+|---|---|---|
+| clients | `id`, `firstName`, `lastName`, `email`, `phone`, `birthDate` | `id`, `first_name`, `last_name`, `email`, `phone`, `birth_date` |
+| agents | `id`, `firstName`, `lastName`, `email`, `phone` | `id`, `first_name`, `last_name`, `email`, `phone` |
+| policy-types | `id`, `name`, `description`, `basePrice` | `id`, `name`, `description`, `base_price` |
+| policies | `id`, `policyNumber`, `clientId`, `agentId`, `policyTypeId`, `startDate`, `endDate`, `premium`, `coverageAmount`, `status` | `id`, `policy_number`, `client_id`, `agent_id`, `policy_type_id`, `start_date`, `end_date`, `premium`, `coverage_amount`, `status` |
+| insurance-cases | `id`, `policyId`, `caseDate`, `description`, `claimAmount`, `payoutAmount`, `status` | `id`, `policy_id`, `case_date`, `description`, `claim_amount`, `payout_amount`, `status` |

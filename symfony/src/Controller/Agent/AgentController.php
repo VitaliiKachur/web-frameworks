@@ -36,12 +36,15 @@ final class AgentController extends AbstractController
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
     #[Route('', name: 'app_get_agents', methods: [Request::METHOD_GET])]
-    public function getAgents(): JsonResponse
+    public function getAgents(Request $request): JsonResponse
     {
-        $agents = $this->entityManager->getRepository(Agent::class)->findAll();
+        $queryParams = $request->query->all();
+
+        $agents = $this->entityManager->getRepository(Agent::class)->getItems($queryParams);
 
         return $this->json($agents, Response::HTTP_OK);
     }

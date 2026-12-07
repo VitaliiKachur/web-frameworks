@@ -12,11 +12,14 @@ class PolicyTypeController extends Controller
 {
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
-    public function getPolicyTypes(): JsonResponse
+    public function getPolicyTypes(Request $request): JsonResponse
     {
-        $policyTypes = PolicyType::all();
+        $queryParams = $request->query();
+
+        $policyTypes = $this->getItems(PolicyType::query(), $queryParams, PolicyType::FIELDS);
 
         return response()->json($policyTypes, Response::HTTP_OK);
     }

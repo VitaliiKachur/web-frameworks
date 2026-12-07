@@ -2,12 +2,29 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Policy extends Model
 {
+
+    /**
+     * Filterable fields: column => filter type
+     */
+    public const FIELDS = [
+        'id'              => Controller::TYPE_EQUAL,
+        'policy_number'   => Controller::TYPE_LIKE,
+        'client_id'       => Controller::TYPE_EQUAL,
+        'agent_id'        => Controller::TYPE_EQUAL,
+        'policy_type_id'  => Controller::TYPE_EQUAL,
+        'start_date'      => Controller::TYPE_BETWEEN,
+        'end_date'        => Controller::TYPE_BETWEEN,
+        'premium'         => Controller::TYPE_BETWEEN,
+        'coverage_amount' => Controller::TYPE_BETWEEN,
+        'status'          => Controller::TYPE_EQUAL
+    ];
 
     /**
      * @var string[]

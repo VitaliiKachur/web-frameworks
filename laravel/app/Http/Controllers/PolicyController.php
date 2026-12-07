@@ -24,11 +24,14 @@ class PolicyController extends Controller
     ];
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
-    public function getPolicies(): JsonResponse
+    public function getPolicies(Request $request): JsonResponse
     {
-        $policies = Policy::with(self::RELATIONS)->get();
+        $queryParams = $request->query();
+
+        $policies = $this->getItems(Policy::with(self::RELATIONS), $queryParams, Policy::FIELDS);
 
         return response()->json($policies, Response::HTTP_OK);
     }

@@ -3,14 +3,27 @@
 namespace App\Repository\Policy;
 
 use App\Entity\Policy\Policy;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use App\Repository\BaseRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<Policy>
+ * @extends BaseRepository<Policy>
  */
-class PolicyRepository extends ServiceEntityRepository
+class PolicyRepository extends BaseRepository
 {
+
+    public const FIELDS = [
+        'id'             => ['id', self::TYPE_EQUAL],
+        'policyNumber'   => ['policyNumber', self::TYPE_LIKE],
+        'clientId'       => ['client', self::TYPE_EQUAL],
+        'agentId'        => ['agent', self::TYPE_EQUAL],
+        'policyTypeId'   => ['policyType', self::TYPE_EQUAL],
+        'startDate'      => ['startDate', self::TYPE_BETWEEN],
+        'endDate'        => ['endDate', self::TYPE_BETWEEN],
+        'premium'        => ['premium', self::TYPE_BETWEEN],
+        'coverageAmount' => ['coverageAmount', self::TYPE_BETWEEN],
+        'status'         => ['status', self::TYPE_EQUAL]
+    ];
 
     /**
      * @param ManagerRegistry $registry

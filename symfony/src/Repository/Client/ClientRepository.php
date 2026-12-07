@@ -3,14 +3,23 @@
 namespace App\Repository\Client;
 
 use App\Entity\Client\Client;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use App\Repository\BaseRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<Client>
+ * @extends BaseRepository<Client>
  */
-class ClientRepository extends ServiceEntityRepository
+class ClientRepository extends BaseRepository
 {
+
+    public const FIELDS = [
+        'id'        => ['id', self::TYPE_EQUAL],
+        'firstName' => ['firstName', self::TYPE_LIKE],
+        'lastName'  => ['lastName', self::TYPE_LIKE],
+        'email'     => ['email', self::TYPE_LIKE],
+        'phone'     => ['phone', self::TYPE_LIKE],
+        'birthDate' => ['birthDate', self::TYPE_BETWEEN]
+    ];
 
     /**
      * @param ManagerRegistry $registry

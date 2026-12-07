@@ -2,11 +2,25 @@
 
 namespace App\Models;
 
+use App\Http\Controllers\Controller;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class InsuranceCase extends Model
 {
+
+    /**
+     * Filterable fields: column => filter type
+     */
+    public const FIELDS = [
+        'id'            => Controller::TYPE_EQUAL,
+        'policy_id'     => Controller::TYPE_EQUAL,
+        'case_date'     => Controller::TYPE_BETWEEN,
+        'description'   => Controller::TYPE_LIKE,
+        'claim_amount'  => Controller::TYPE_BETWEEN,
+        'payout_amount' => Controller::TYPE_BETWEEN,
+        'status'        => Controller::TYPE_EQUAL
+    ];
 
     /**
      * @var string[]

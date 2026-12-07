@@ -12,11 +12,14 @@ class ClientController extends Controller
 {
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
-    public function getClients(): JsonResponse
+    public function getClients(Request $request): JsonResponse
     {
-        $clients = Client::all();
+        $queryParams = $request->query();
+
+        $clients = $this->getItems(Client::query(), $queryParams, Client::FIELDS);
 
         return response()->json($clients, Response::HTTP_OK);
     }

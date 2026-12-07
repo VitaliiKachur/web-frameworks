@@ -12,11 +12,14 @@ class AgentController extends Controller
 {
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
-    public function getAgents(): JsonResponse
+    public function getAgents(Request $request): JsonResponse
     {
-        $agents = Agent::all();
+        $queryParams = $request->query();
+
+        $agents = $this->getItems(Agent::query(), $queryParams, Agent::FIELDS);
 
         return response()->json($agents, Response::HTTP_OK);
     }
