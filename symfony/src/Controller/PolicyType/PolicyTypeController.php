@@ -3,6 +3,7 @@
 namespace App\Controller\PolicyType;
 
 use App\Entity\PolicyType\PolicyType;
+use App\Entity\User\User;
 use App\Service\PolicyType\PolicyTypeService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -10,6 +11,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/policy-types')]
 final class PolicyTypeController extends AbstractController
@@ -40,6 +42,7 @@ final class PolicyTypeController extends AbstractController
      * @return JsonResponse
      */
     #[Route('', name: 'app_get_policy_types', methods: [Request::METHOD_GET])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function getPolicyTypes(Request $request): JsonResponse
     {
         $queryParams = $request->query->all();
@@ -54,6 +57,7 @@ final class PolicyTypeController extends AbstractController
      * @return JsonResponse
      */
     #[Route('/{id}', name: 'app_get_policy_type_by_id', methods: [Request::METHOD_GET])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function getPolicyTypeById(string $id): JsonResponse
     {
         $policyType = $this->policyTypeService->checkIfObjectExist($id);
@@ -66,6 +70,7 @@ final class PolicyTypeController extends AbstractController
      * @return JsonResponse
      */
     #[Route('', name: 'app_create_policy_type', methods: [Request::METHOD_POST])]
+    #[IsGranted(User::ROLE_ADMIN)]
     public function createPolicyType(Request $request): JsonResponse
     {
         $requestData = json_decode($request->getContent(), true) ?? [];
@@ -81,6 +86,7 @@ final class PolicyTypeController extends AbstractController
      * @return JsonResponse
      */
     #[Route('/{id}', name: 'app_update_policy_type_by_id', methods: [Request::METHOD_PATCH])]
+    #[IsGranted(User::ROLE_ADMIN)]
     public function updatePolicyTypeById(string $id, Request $request): JsonResponse
     {
         $requestData = json_decode($request->getContent(), true) ?? [];
@@ -95,6 +101,7 @@ final class PolicyTypeController extends AbstractController
      * @return JsonResponse
      */
     #[Route('/{id}', name: 'app_delete_policy_type_by_id', methods: [Request::METHOD_DELETE])]
+    #[IsGranted(User::ROLE_ADMIN)]
     public function deletePolicyTypeById(string $id): JsonResponse
     {
         $policyType = $this->policyTypeService->checkIfObjectExist($id);
