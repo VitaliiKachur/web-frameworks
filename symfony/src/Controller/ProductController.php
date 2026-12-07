@@ -2,12 +2,14 @@
 
 namespace App\Controller;
 
+use App\Entity\User\User;
 use Random\RandomException;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class ProductController extends AbstractController
 {
@@ -39,7 +41,8 @@ class ProductController extends AbstractController
     /**
      * @return JsonResponse
      */
-    #[Route('/products', name: 'get_products', methods: [Request::METHOD_GET])]
+    #[Route('/api/products', name: 'get_products', methods: [Request::METHOD_GET])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function getProducts(): JsonResponse
     {
         return new JsonResponse(['data' => self::PRODUCTS], Response::HTTP_OK);
@@ -49,7 +52,8 @@ class ProductController extends AbstractController
      * @param string $id
      * @return JsonResponse
      */
-    #[Route('/products/{id}', name: 'get_product_item', methods: [Request::METHOD_GET])]
+    #[Route('/api/products/{id}', name: 'get_product_item', methods: [Request::METHOD_GET])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function getProductItem(string $id): JsonResponse
     {
         $product = $this->getProductItemById(self::PRODUCTS, $id);
@@ -66,7 +70,8 @@ class ProductController extends AbstractController
      * @return JsonResponse
      * @throws RandomException
      */
-    #[Route('/products', name: 'post_products', methods: [Request::METHOD_POST])]
+    #[Route('/api/products', name: 'post_products', methods: [Request::METHOD_POST])]
+    #[IsGranted(User::ROLE_ADMIN)]
     public function createProduct(Request $request): JsonResponse
     {
         $requestData = json_decode($request->getContent(), true);
@@ -90,7 +95,8 @@ class ProductController extends AbstractController
      * @param Request $request
      * @return JsonResponse
      */
-    #[Route('/products/{id}', name: 'patch_product', methods: [Request::METHOD_PATCH])]
+    #[Route('/api/products/{id}', name: 'patch_product', methods: [Request::METHOD_PATCH])]
+    #[IsGranted(User::ROLE_ADMIN)]
     public function updateProduct(string $id, Request $request): JsonResponse
     {
         $product = $this->getProductItemById(self::PRODUCTS, $id);
@@ -122,7 +128,8 @@ class ProductController extends AbstractController
      * @param string $id
      * @return JsonResponse
      */
-    #[Route('/products/{id}', name: 'delete_product', methods: [Request::METHOD_DELETE])]
+    #[Route('/api/products/{id}', name: 'delete_product', methods: [Request::METHOD_DELETE])]
+    #[IsGranted(User::ROLE_ADMIN)]
     public function deleteProduct(string $id): JsonResponse
     {
         $product = $this->getProductItemById(self::PRODUCTS, $id);

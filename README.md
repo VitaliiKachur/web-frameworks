@@ -37,11 +37,11 @@ composer run dev
 
 | Метод  | Symfony          | Laravel              | Дія                 |
 |--------|------------------|----------------------|---------------------|
-| GET    | `/products`      | `/api/products`      | Список товарів      |
-| GET    | `/products/{id}` | `/api/products/{id}` | Один товар          |
-| POST   | `/products`      | `/api/products`      | Створити товар      |
-| PATCH  | `/products/{id}` | `/api/products/{id}` | Оновити товар       |
-| DELETE | `/products/{id}` | `/api/products/{id}` | Видалити товар      |
+| GET    | `/api/products`  | `/api/products`      | Список товарів      |
+| GET    | `/api/products/{id}` | `/api/products/{id}` | Один товар          |
+| POST   | `/api/products`  | `/api/products`      | Створити товар      |
+| PATCH  | `/api/products/{id}` | `/api/products/{id}` | Оновити товар       |
+| DELETE | `/api/products/{id}` | `/api/products/{id}` | Видалити товар      |
 
 Приклад тіла для POST:
 
@@ -161,3 +161,67 @@ GET /api/clients?itemsPerPage=5&page=2
 | policy-types | `id`, `name`, `description`, `basePrice` | `id`, `name`, `description`, `base_price` |
 | policies | `id`, `policyNumber`, `clientId`, `agentId`, `policyTypeId`, `startDate`, `endDate`, `premium`, `coverageAmount`, `status` | `id`, `policy_number`, `client_id`, `agent_id`, `policy_type_id`, `start_date`, `end_date`, `premium`, `coverage_amount`, `status` |
 | insurance-cases | `id`, `policyId`, `caseDate`, `description`, `claimAmount`, `payoutAmount`, `status` | `id`, `policy_id`, `case_date`, `description`, `claim_amount`, `payout_amount`, `status` |
+
+## Лабораторна робота №5 — JWT, ролі та контроль доступу
+
+### Автентифікація (JWT)
+
+| | Symfony (`lexik/jwt-authentication-bundle`, RS256) | Laravel (`php-open-source-saver/jwt-auth`, HS256) |
+|---|---|---|
+| Реєстрація (роль Client) | `POST /api/registration` `{"email", "password"}` | `POST /api/register` `{"name", "email", "password"}` |
+| Вхід → `{"token": "..."}` | `POST /api/login_check` `{"email", "password"}` | `POST /api/login` `{"email", "password"}` |
+| Поточний користувач | `GET /api/me` | `GET /api/me` |
+| Оновити токен / вийти | — | `POST /api/refresh`, `POST /api/logout` |
+
+Усі інші запити до `/api/*` — із заголовком `Authorization: Bearer <token>`. Без токена або з недійсним токеном — `401`, без потрібної ролі — `403`.
+
+> Лабораторна №2: у Symfony маршрути `ProductController` перенесено під `/api/products`, щоб вони теж були захищені JWT.
+
+### Ролі
+
+Три рівні доступу з ієрархією: **Admin > Manager > Client** (вища роль має всі права нижчих).
+
+- Symfony: `ROLE_CLIENT`, `ROLE_MANAGER`, `ROLE_ADMIN` — `role_hierarchy` у `config/packages/security.yaml`, перевірка `#[IsGranted(User::ROLE_...)]` на кожному методі контролерів.
+- Laravel: колонка `users.role` (`client` / `manager` / `admin`), Gates у `app/Providers/AppServiceProvider.php`, групи маршрутів з `can:client` / `can:manager` / `can:admin` у `routes/api.php`.
+
+### Матриця доступу до CRUD
+
+| Ресурс | Перегляд (GET) | Створення (POST) | Зміна (PATCH) | Видалення (DELETE) |
+|---|---|---|---|---|
+| products, policy-types | Client | Admin | Admin | Admin |
+| agents | Manager | Admin | Admin | Admin |
+| clients | Manager | Manager | Manager | Admin |
+| policies | Client | Manager | Manager | Admin |
+| insurance-cases | Client | Client (подати заяву) | Manager | Admin |
+| users | Admin | Admin | Admin (`PATCH /api/users/{id}/role`) | Admin |
+
+### Створення користувачів з роллю
+
+Публічна реєстрація завжди дає роль Client. Менеджера чи адміна створює адмін через `POST /api/users` / `PATCH /api/users/{id}/role` або консольна команда:
+
+```bash
+# Symfony
+php bin/console app:create-user admin@insurance.ua admin12345 ROLE_ADMIN
+# Laravel
+php artisan app:create-user admin@insurance.ua admin12345 admin
+```
+
+Демо-користувачі (створені в обох проектах):
+
+| Роль | Email | Пароль |
+|---|---|---|
+| Admin | `admin@insurance.ua` | `admin12345` |
+| Manager | `manager@insurance.ua` | `manager12345` |
+| Client | `client@insurance.ua` | `client12345` |
+
+### Налаштування після клонування
+
+```bash
+# Symfony: ключі JWT (на Windows може знадобитися OPENSSL_CONF=<php>/extras/ssl/openssl.cnf)
+php bin/console lexik:jwt:generate-keypair
+php bin/console doctrine:migrations:migrate
+
+# Laravel: секрет JWT у .env
+php artisan jwt:secret
+php artisan migrate
+```

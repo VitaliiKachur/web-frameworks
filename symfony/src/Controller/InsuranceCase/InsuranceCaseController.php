@@ -3,6 +3,7 @@
 namespace App\Controller\InsuranceCase;
 
 use App\Entity\InsuranceCase\InsuranceCase;
+use App\Entity\User\User;
 use App\Service\InsuranceCase\InsuranceCaseService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -10,6 +11,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 #[Route('/api/insurance-cases')]
 final class InsuranceCaseController extends AbstractController
@@ -40,6 +42,7 @@ final class InsuranceCaseController extends AbstractController
      * @return JsonResponse
      */
     #[Route('', name: 'app_get_insurance_cases', methods: [Request::METHOD_GET])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function getInsuranceCases(Request $request): JsonResponse
     {
         $queryParams = $request->query->all();
@@ -54,6 +57,7 @@ final class InsuranceCaseController extends AbstractController
      * @return JsonResponse
      */
     #[Route('/{id}', name: 'app_get_insurance_case_by_id', methods: [Request::METHOD_GET])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function getInsuranceCaseById(string $id): JsonResponse
     {
         $insuranceCase = $this->insuranceCaseService->checkIfObjectExist($id);
@@ -66,6 +70,7 @@ final class InsuranceCaseController extends AbstractController
      * @return JsonResponse
      */
     #[Route('', name: 'app_create_insurance_case', methods: [Request::METHOD_POST])]
+    #[IsGranted(User::ROLE_CLIENT)]
     public function createInsuranceCase(Request $request): JsonResponse
     {
         $requestData = json_decode($request->getContent(), true) ?? [];
@@ -81,6 +86,7 @@ final class InsuranceCaseController extends AbstractController
      * @return JsonResponse
      */
     #[Route('/{id}', name: 'app_update_insurance_case_by_id', methods: [Request::METHOD_PATCH])]
+    #[IsGranted(User::ROLE_MANAGER)]
     public function updateInsuranceCaseById(string $id, Request $request): JsonResponse
     {
         $requestData = json_decode($request->getContent(), true) ?? [];
@@ -95,6 +101,7 @@ final class InsuranceCaseController extends AbstractController
      * @return JsonResponse
      */
     #[Route('/{id}', name: 'app_delete_insurance_case_by_id', methods: [Request::METHOD_DELETE])]
+    #[IsGranted(User::ROLE_ADMIN)]
     public function deleteInsuranceCaseById(string $id): JsonResponse
     {
         $insuranceCase = $this->insuranceCaseService->checkIfObjectExist($id);
