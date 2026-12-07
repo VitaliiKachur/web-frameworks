@@ -43,4 +43,39 @@ abstract class BaseService
         }
     }
 
+    /**
+     * @param mixed $value
+     * @param array $allowedValues
+     * @param string $field
+     * @return string
+     */
+    protected function checkAllowedValue(mixed $value, array $allowedValues, string $field): string
+    {
+        if (!in_array($value, $allowedValues, true)) {
+            throw new BadRequestHttpException(
+                'Field ' . $field . ' must be one of: ' . implode(', ', $allowedValues)
+            );
+        }
+
+        return $value;
+    }
+
+    /**
+     * @param mixed $value
+     * @param string $field
+     * @param float $min
+     * @param float|null $max
+     * @return string
+     */
+    protected function checkNumber(mixed $value, string $field, float $min = 0, ?float $max = null): string
+    {
+        if (!is_numeric($value) || $value < $min || ($max !== null && $value > $max)) {
+            $range = $max === null ? 'not less than ' . $min : 'between ' . $min . ' and ' . $max;
+
+            throw new BadRequestHttpException('Field ' . $field . ' must be a number ' . $range);
+        }
+
+        return (string) $value;
+    }
+
 }

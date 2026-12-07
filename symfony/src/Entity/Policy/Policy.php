@@ -3,8 +3,11 @@
 namespace App\Entity\Policy;
 
 use App\Entity\Agent\Agent;
+use App\Entity\Beneficiary\Beneficiary;
 use App\Entity\Client\Client;
 use App\Entity\InsuranceCase\InsuranceCase;
+use App\Entity\InsuredObject\InsuredObject;
+use App\Entity\Payment\Payment;
 use App\Entity\PolicyType\PolicyType;
 use App\Repository\Policy\PolicyRepository;
 use DateTimeInterface;
@@ -60,12 +63,48 @@ class Policy implements JsonSerializable
     #[ORM\OneToMany(targetEntity: InsuranceCase::class, mappedBy: 'policy')]
     private Collection $insuranceCases;
 
+    #[ORM\OneToMany(targetEntity: InsuredObject::class, mappedBy: 'policy')]
+    private Collection $insuredObjects;
+
+    #[ORM\OneToMany(targetEntity: Beneficiary::class, mappedBy: 'policy')]
+    private Collection $beneficiaries;
+
+    #[ORM\OneToMany(targetEntity: Payment::class, mappedBy: 'policy')]
+    private Collection $payments;
+
     /**
      * Policy constructor.
      */
     public function __construct()
     {
         $this->insuranceCases = new ArrayCollection();
+        $this->insuredObjects = new ArrayCollection();
+        $this->beneficiaries = new ArrayCollection();
+        $this->payments = new ArrayCollection();
+    }
+
+    /**
+     * @return Collection
+     */
+    public function getInsuredObjects(): Collection
+    {
+        return $this->insuredObjects;
+    }
+
+    /**
+     * @return Collection
+     */
+    public function getBeneficiaries(): Collection
+    {
+        return $this->beneficiaries;
+    }
+
+    /**
+     * @return Collection
+     */
+    public function getPayments(): Collection
+    {
+        return $this->payments;
     }
 
     /**
