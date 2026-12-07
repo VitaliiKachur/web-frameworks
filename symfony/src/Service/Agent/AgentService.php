@@ -5,6 +5,7 @@ namespace App\Service\Agent;
 use App\Entity\Agent\Agent;
 use App\Repository\Agent\AgentRepository;
 use App\Service\BaseService;
+use App\Service\Branch\BranchService;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class AgentService extends BaseService
@@ -16,11 +17,18 @@ class AgentService extends BaseService
     private AgentRepository $agentRepository;
 
     /**
-     * @param AgentRepository $agentRepository
+     * @var BranchService
      */
-    public function __construct(AgentRepository $agentRepository)
+    private BranchService $branchService;
+
+    /**
+     * @param AgentRepository $agentRepository
+     * @param BranchService $branchService
+     */
+    public function __construct(AgentRepository $agentRepository, BranchService $branchService)
     {
         $this->agentRepository = $agentRepository;
+        $this->branchService = $branchService;
     }
 
     /**
@@ -38,6 +46,10 @@ class AgentService extends BaseService
             ->setLastName($data['lastName'])
             ->setEmail($data['email'])
             ->setPhone($data['phone'] ?? null);
+
+        if (isset($data['branchId'])) {
+            $agent->setBranch($this->branchService->checkIfObjectExist($data['branchId']));
+        }
 
         $this->agentRepository->save($agent);
 
@@ -67,6 +79,12 @@ class AgentService extends BaseService
 
         if (isset($data['phone'])) {
             $agent->setPhone($data['phone']);
+        }
+
+        if (array_key_exists('branchId', $data)) {
+            $agent->setBranch(
+                $data['branchId'] !== null ? $this->branchService->checkIfObjectExist($data['branchId']) : null
+            );
         }
 
         $this->agentRepository->save($agent);

@@ -2,6 +2,7 @@
 
 namespace App\Entity\Agent;
 
+use App\Entity\Branch\Branch;
 use App\Entity\Policy\Policy;
 use App\Repository\Agent\AgentRepository;
 use Doctrine\Common\Collections\ArrayCollection;
@@ -30,6 +31,10 @@ class Agent implements JsonSerializable
     #[ORM\Column(length: 20, nullable: true)]
     private ?string $phone = null;
 
+    #[ORM\ManyToOne(targetEntity: Branch::class, inversedBy: 'agents')]
+    #[ORM\JoinColumn(nullable: true, onDelete: 'SET NULL')]
+    private ?Branch $branch = null;
+
     #[ORM\OneToMany(targetEntity: Policy::class, mappedBy: 'agent')]
     private Collection $policies;
 
@@ -39,6 +44,25 @@ class Agent implements JsonSerializable
     public function __construct()
     {
         $this->policies = new ArrayCollection();
+    }
+
+    /**
+     * @return Branch|null
+     */
+    public function getBranch(): ?Branch
+    {
+        return $this->branch;
+    }
+
+    /**
+     * @param Branch|null $branch
+     * @return $this
+     */
+    public function setBranch(?Branch $branch): static
+    {
+        $this->branch = $branch;
+
+        return $this;
     }
 
     /**
@@ -143,7 +167,8 @@ class Agent implements JsonSerializable
             'firstName' => $this->firstName,
             'lastName'  => $this->lastName,
             'email'     => $this->email,
-            'phone'     => $this->phone
+            'phone'     => $this->phone,
+            'branch'    => $this->branch
         ];
     }
 

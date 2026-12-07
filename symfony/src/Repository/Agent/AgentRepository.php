@@ -17,7 +17,8 @@ class AgentRepository extends BaseRepository
         'firstName' => ['firstName', self::TYPE_LIKE],
         'lastName'  => ['lastName', self::TYPE_LIKE],
         'email'     => ['email', self::TYPE_LIKE],
-        'phone'     => ['phone', self::TYPE_LIKE]
+        'phone'     => ['phone', self::TYPE_LIKE],
+        'branchId'  => ['branch', self::TYPE_EQUAL]
     ];
 
     /**

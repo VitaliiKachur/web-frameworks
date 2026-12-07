@@ -225,3 +225,95 @@ php bin/console doctrine:migrations:migrate
 php artisan jwt:secret
 php artisan migrate
 ```
+
+---
+
+# Курсовий проект — «Система страхування» (Symfony)
+
+Проект зроблено на **Symfony 6.4** (папка `symfony/`), він продовжує лабораторні 3–5.
+
+| № | Вимога | Як виконано |
+|---|---|---|
+| 1 | Тема | Система страхування: клієнти, поліси, страхові випадки й виплати |
+| 2 | Фреймворк | Symfony 6.4 + Doctrine ORM + MySQL |
+| 3 | Мінімум 10 таблиць | 11 таблиць (див. нижче) |
+| 4 | CRUD на всі сутності | Окремий контролер на кожну сутність: `GET` список / `GET {id}` / `POST` / `PATCH` / `DELETE` |
+| 5 | Фільтри й пагінація | `BaseRepository::getItems()` — фільтр по кожному полю (`FIELDS` у кожному репозиторії), `page` + `itemsPerPage` |
+| 6 | 3 ролі | `ROLE_CLIENT`, `ROLE_MANAGER`, `ROLE_ADMIN` з ієрархією, `#[IsGranted]` на кожному методі |
+| 7 | JWT | `lexik/jwt-authentication-bundle`: `POST /api/login_check`, `POST /api/registration` |
+| 8 | Власні сервіси | `src/Service/<Сутність>/<Сутність>Service.php` — уся бізнес-логіка й перевірки; спільні перевірки в `BaseService` |
+| 9 | Крон-операція | `php bin/console app:policies:expire` — щодня переводить прострочені поліси в статус `expired` |
+
+## Таблиці
+
+| Таблиця | Призначення | Зв'язки |
+|---|---|---|
+| `user` | Користувачі системи та їхні ролі | — |
+| `client` | Клієнти (страхувальники) | 1:N поліси |
+| `branch` | Філії страхової компанії | 1:N агенти |
+| `agent` | Страхові агенти | N:1 філія, 1:N поліси |
+| `policy_type` | Види страхування | 1:N поліси |
+| `policy` | Поліси | N:1 клієнт, агент, вид; 1:N об'єкти, вигодонабувачі, платежі, випадки |
+| `insured_object` | Застраховані об'єкти (авто, нерухомість…) | N:1 поліс |
+| `beneficiary` | Вигодонабувачі за полісом | N:1 поліс |
+| `payment` | Платежі страхових внесків | N:1 поліс |
+| `insurance_case` | Страхові випадки та виплати | N:1 поліс, 1:N документи |
+| `case_document` | Документи до страхового випадку | N:1 страховий випадок |
+
+Видалення поліса видаляє його об'єкти, вигодонабувачів, платежі та випадки (з документами); видалення філії чи агента лише обнуляє посилання. Клієнта чи вид страхування, які використовуються, видалити не можна (`409`).
+
+## API нових сутностей
+
+| Ресурс | Перегляд | Створення | Зміна | Видалення | Поля для фільтрів |
+|---|---|---|---|---|---|
+| `/api/branches` | Manager | Admin | Admin | Admin | `id`, `name`, `city`, `address`, `phone` |
+| `/api/insured-objects` | Client | Manager | Manager | Admin | `id`, `policyId`, `type`, `description`, `identifier`, `estimatedValue` |
+| `/api/beneficiaries` | Client | Manager | Manager | Admin | `id`, `policyId`, `firstName`, `lastName`, `relationship`, `sharePercent` |
+| `/api/payments` | Client | Client | Manager | Admin | `id`, `policyId`, `amount`, `paymentDate`, `method`, `status` |
+| `/api/case-documents` | Client | Client | Manager | Admin | `id`, `insuranceCaseId`, `title`, `documentType`, `fileUrl`, `uploadedAt` |
+
+Агентам додано фільтр `branchId` і поле `branchId` при створенні/зміні.
+
+Бізнес-правила в сервісах:
+
+- `insured-objects.type`: `vehicle`, `property`, `person`, `other`; `estimatedValue` ≥ 0
+- `beneficiaries.sharePercent`: 0.01–100, **сума часток усіх вигодонабувачів поліса ≤ 100%**
+- `payments.method`: `card`, `cash`, `transfer`; `status`: `pending`, `paid`, `failed`; `amount` > 0; `paymentDate` за замовчуванням — сьогодні
+- `case-documents.documentType`: `photo`, `police_report`, `medical_report`, `invoice`, `other`; `fileUrl` — коректний URL; `uploadedAt` ставиться автоматично
+
+Приклади:
+
+```json
+POST /api/branches         {"name": "Kyiv Central", "city": "Kyiv", "address": "Khreshchatyk 1", "phone": "+380441112233"}
+PATCH /api/agents/1        {"branchId": 1}
+POST /api/insured-objects  {"policyId": 1, "type": "vehicle", "description": "Toyota Camry 2020", "identifier": "JT2BF22K1W0123456", "estimatedValue": "650000"}
+POST /api/beneficiaries    {"policyId": 1, "firstName": "Anna", "lastName": "Petrenko", "relationship": "spouse", "sharePercent": "60"}
+POST /api/payments         {"policyId": 1, "amount": "200", "method": "card"}
+POST /api/case-documents   {"insuranceCaseId": 1, "title": "Accident photo", "documentType": "photo", "fileUrl": "https://files.example.com/case1/photo1.jpg"}
+
+GET /api/payments?policyId=1&status=paid&amount[gte]=100&itemsPerPage=5&page=1
+```
+
+## Крон-операція
+
+Команда `app:policies:expire` (`src/Command/ExpirePoliciesCommand.php`) знаходить активні поліси, у яких `endDate` вже минула, і переводить їх у статус `expired`. Логіка — у `PolicyService::expireOutdatedPolicies()` та `PolicyRepository`.
+
+```bash
+php bin/console app:policies:expire                              # виконати
+php bin/console app:policies:expire --dry-run                    # лише показати, що буде змінено
+php bin/console app:policies:expire --dry-run --date=2027-04-15  # перевірити на іншу дату
+```
+
+Розклад — щодня о 01:00, файл `symfony/cron/crontab`:
+
+```
+0 1 * * * cd /var/www/symfony && php bin/console app:policies:expire >> var/log/cron.log 2>&1
+```
+
+На Windows те саме через Планувальник завдань:
+
+```bat
+schtasks /Create /TN "InsuranceExpirePolicies" /SC DAILY /ST 01:00 /TR "php C:\path\to\symfony\bin\console app:policies:expire"
+```
+
+> Часовий пояс PHP має збігатися з місцевим (`date.timezone = Europe/Kyiv` у `php.ini`), бо команда порівнює дати з «сьогодні».

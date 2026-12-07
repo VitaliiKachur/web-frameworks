@@ -4,6 +4,7 @@ namespace App\Repository\Policy;
 
 use App\Entity\Policy\Policy;
 use App\Repository\BaseRepository;
+use DateTimeInterface;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
@@ -68,6 +69,44 @@ class PolicyRepository extends BaseRepository
     {
         $this->getEntityManager()->remove($policy);
         $this->getEntityManager()->flush();
+    }
+
+    /**
+     * Active policies whose end date is before the given date.
+     *
+     * @param DateTimeInterface $date
+     * @return Policy[]
+     */
+    public function findActiveEndedBefore(DateTimeInterface $date): array
+    {
+        return $this->createQueryBuilder('policy')
+            ->andWhere('policy.status = :status')
+            ->andWhere('policy.endDate < :date')
+            ->setParameter('status', Policy::STATUS_ACTIVE)
+            ->setParameter('date', $date->format('Y-m-d'))
+            ->orderBy('policy.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Marks all active policies whose end date is before the given date as expired.
+     *
+     * @param DateTimeInterface $date
+     * @return int number of updated policies
+     */
+    public function expireActiveEndedBefore(DateTimeInterface $date): int
+    {
+        return $this->createQueryBuilder('policy')
+            ->update()
+            ->set('policy.status', ':expired')
+            ->andWhere('policy.status = :status')
+            ->andWhere('policy.endDate < :date')
+            ->setParameter('expired', Policy::STATUS_EXPIRED)
+            ->setParameter('status', Policy::STATUS_ACTIVE)
+            ->setParameter('date', $date->format('Y-m-d'))
+            ->getQuery()
+            ->execute();
     }
 
 }
