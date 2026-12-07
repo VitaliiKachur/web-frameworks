@@ -36,12 +36,15 @@ final class ClientController extends AbstractController
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
     #[Route('', name: 'app_get_clients', methods: [Request::METHOD_GET])]
-    public function getClients(): JsonResponse
+    public function getClients(Request $request): JsonResponse
     {
-        $clients = $this->entityManager->getRepository(Client::class)->findAll();
+        $queryParams = $request->query->all();
+
+        $clients = $this->entityManager->getRepository(Client::class)->getItems($queryParams);
 
         return $this->json($clients, Response::HTTP_OK);
     }

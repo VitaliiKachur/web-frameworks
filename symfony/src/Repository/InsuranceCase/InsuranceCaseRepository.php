@@ -3,14 +3,24 @@
 namespace App\Repository\InsuranceCase;
 
 use App\Entity\InsuranceCase\InsuranceCase;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use App\Repository\BaseRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<InsuranceCase>
+ * @extends BaseRepository<InsuranceCase>
  */
-class InsuranceCaseRepository extends ServiceEntityRepository
+class InsuranceCaseRepository extends BaseRepository
 {
+
+    public const FIELDS = [
+        'id'           => ['id', self::TYPE_EQUAL],
+        'policyId'     => ['policy', self::TYPE_EQUAL],
+        'caseDate'     => ['caseDate', self::TYPE_BETWEEN],
+        'description'  => ['description', self::TYPE_LIKE],
+        'claimAmount'  => ['claimAmount', self::TYPE_BETWEEN],
+        'payoutAmount' => ['payoutAmount', self::TYPE_BETWEEN],
+        'status'       => ['status', self::TYPE_EQUAL]
+    ];
 
     /**
      * @param ManagerRegistry $registry

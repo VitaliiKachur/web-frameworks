@@ -3,14 +3,22 @@
 namespace App\Repository\Agent;
 
 use App\Entity\Agent\Agent;
-use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
+use App\Repository\BaseRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<Agent>
+ * @extends BaseRepository<Agent>
  */
-class AgentRepository extends ServiceEntityRepository
+class AgentRepository extends BaseRepository
 {
+
+    public const FIELDS = [
+        'id'        => ['id', self::TYPE_EQUAL],
+        'firstName' => ['firstName', self::TYPE_LIKE],
+        'lastName'  => ['lastName', self::TYPE_LIKE],
+        'email'     => ['email', self::TYPE_LIKE],
+        'phone'     => ['phone', self::TYPE_LIKE]
+    ];
 
     /**
      * @param ManagerRegistry $registry

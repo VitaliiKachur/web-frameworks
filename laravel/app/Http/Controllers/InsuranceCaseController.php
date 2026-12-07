@@ -20,11 +20,14 @@ class InsuranceCaseController extends Controller
     ];
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
-    public function getInsuranceCases(): JsonResponse
+    public function getInsuranceCases(Request $request): JsonResponse
     {
-        $insuranceCases = InsuranceCase::with(self::RELATIONS)->get();
+        $queryParams = $request->query();
+
+        $insuranceCases = $this->getItems(InsuranceCase::with(self::RELATIONS), $queryParams, InsuranceCase::FIELDS);
 
         return response()->json($insuranceCases, Response::HTTP_OK);
     }

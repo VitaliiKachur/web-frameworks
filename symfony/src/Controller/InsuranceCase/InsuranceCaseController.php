@@ -36,12 +36,15 @@ final class InsuranceCaseController extends AbstractController
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
     #[Route('', name: 'app_get_insurance_cases', methods: [Request::METHOD_GET])]
-    public function getInsuranceCases(): JsonResponse
+    public function getInsuranceCases(Request $request): JsonResponse
     {
-        $insuranceCases = $this->entityManager->getRepository(InsuranceCase::class)->findAll();
+        $queryParams = $request->query->all();
+
+        $insuranceCases = $this->entityManager->getRepository(InsuranceCase::class)->getItems($queryParams);
 
         return $this->json($insuranceCases, Response::HTTP_OK);
     }

@@ -36,12 +36,15 @@ final class PolicyTypeController extends AbstractController
     }
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
     #[Route('', name: 'app_get_policy_types', methods: [Request::METHOD_GET])]
-    public function getPolicyTypes(): JsonResponse
+    public function getPolicyTypes(Request $request): JsonResponse
     {
-        $policyTypes = $this->entityManager->getRepository(PolicyType::class)->findAll();
+        $queryParams = $request->query->all();
+
+        $policyTypes = $this->entityManager->getRepository(PolicyType::class)->getItems($queryParams);
 
         return $this->json($policyTypes, Response::HTTP_OK);
     }
