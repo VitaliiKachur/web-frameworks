@@ -8,6 +8,7 @@ use App\Service\Agent\AgentService;
 use App\Service\BaseService;
 use App\Service\Client\ClientService;
 use App\Service\PolicyType\PolicyTypeService;
+use DateTimeInterface;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class PolicyService extends BaseService
@@ -166,6 +167,24 @@ class PolicyService extends BaseService
     public function deletePolicy(Policy $policy): void
     {
         $this->policyRepository->delete($policy);
+    }
+
+    /**
+     * Used by the cron command app:policies:expire.
+     *
+     * @param DateTimeInterface $today
+     * @param bool $dryRun only find policies, do not change them
+     * @return Policy[] policies that are (or would be) expired
+     */
+    public function expireOutdatedPolicies(DateTimeInterface $today, bool $dryRun = false): array
+    {
+        $policies = $this->policyRepository->findActiveEndedBefore($today);
+
+        if (!$dryRun && !empty($policies)) {
+            $this->policyRepository->expireActiveEndedBefore($today);
+        }
+
+        return $policies;
     }
 
 }

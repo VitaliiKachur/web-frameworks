@@ -1,0 +1,6 @@
+# Cron operations of the insurance project.
+# Install on Linux: crontab cron/crontab   (replace /var/www/symfony with the real project path)
+#
+# min hour day month weekday  command
+# Every day at 01:00 mark active policies whose end date has passed as expired
+0 1 * * * cd /var/www/symfony && php bin/console app:policies:expire >> var/log/cron.log 2>&1
